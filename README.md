@@ -1,59 +1,129 @@
 # SociaSava
 
-An iPhone app that downloads videos and photos from Instagram, Facebook, X and TikTok. Paste a link and the media lands in your library, saved as files in a folder you choose and ready to share to any app.
+Save videos and photos from Instagram, Facebook, X and TikTok on your iPhone. Copy a link, tap Paste, and it's in your library, saved as a real file you can keep, find in the Files app, or share to any app.
 
-Everything runs on the phone. There's no server: [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [gallery-dl](https://github.com/mikf/gallery-dl) run inside the app on an embedded Python.
+Everything runs on the phone. There's no server, no account and no tracking.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-b4502c.svg)](LICENSE)
+![Platform: iOS 17+](https://img.shields.io/badge/iOS-17%2B-lightgrey.svg)
+![Swift](https://img.shields.io/badge/Swift-SwiftUI-orange.svg)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+## Features
+
+- **Paste and go.** One tap on Paste reads the copied link and starts the download.
+- **Four platforms.** Instagram (posts, reels, carousels), Facebook, X (videos and photos) and TikTok.
+- **Files you own.** Downloads are saved to *On My iPhone › SociaSava*, or any folder you pick, including iCloud Drive.
+- **A proper library.** A grid grouped by day, a full-screen viewer with swipe between items and swipe down to close, and share to WhatsApp, AirDrop or anywhere else.
+- **Carousel picker.** Choose which photos and videos to keep from a multi-item post.
+- **Always playable.** Only formats iPhones can play are picked (H.264/HEVC video, AAC audio), and split video and audio streams are merged on the device.
+- **Private posts.** Sign in to a site from Settings, on its own login page. Your login stays on the phone.
+- **Stays working.** When a site changes, *Check for Updates* pulls the latest download engine, with no reinstall needed.
+- **Native and light.** SwiftUI and system components only, light and dark mode, Dynamic Type and VoiceOver.
 
 ## How it works
 
-1. **Resolve.** `Python/app/resolver.py` turns a link into direct media URLs. It only picks streams an iPhone can play: plain files (no HLS/DASH playlists) with H.264/HEVC video and AAC audio.
-2. **Download.** Swift downloads those URLs with `URLSession`, showing progress.
-3. **Fix up.** Separate video and audio streams are merged with AVFoundation, and WebP/AVIF images are converted to JPEG.
-4. **Save.** Files go to *On My iPhone › SociaSava* (visible in Files) or a folder you pick in Settings.
+```
+Link ─▶ resolver.py (yt-dlp / gallery-dl, embedded Python)
+          │  direct media URLs + headers
+          ▼
+       URLSession download ─▶ AVFoundation merge / image conversion ─▶ your folder + library
+```
 
-Signing in to a site (Settings → Accounts) opens its real login page in a web view. The cookies stay on the device and are passed to yt-dlp. **Check for Updates** downloads the latest yt-dlp into the app's storage, so a site change doesn't need a reinstall.
+1. **Resolve.** [`Python/app/resolver.py`](Python/app/resolver.py) runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [gallery-dl](https://github.com/mikf/gallery-dl) on CPython embedded in the app, and returns the direct URLs of the best playable streams.
+2. **Download.** Swift fetches those URLs with `URLSession` and reports progress.
+3. **Fix up.** Separate video and audio are merged without re-encoding, and WebP/AVIF images are converted to JPEG.
+4. **Save.** Files are moved into your save folder and added to the library.
 
-## Project layout
+## Install on your iPhone
 
-| Path | What it is |
-|---|---|
-| `Python/app/resolver.py` | Link → media URLs, stream selection, error messages, yt-dlp updater |
-| `Python/tests/` | Offline tests for the resolver (`pytest`) |
-| `SocialExtractor/Bridge/` | Small C bridge: start Python, call a function, get JSON back |
-| `SocialExtractor/Engine/` | Swift wrapper around the interpreter and the resolver's JSON |
-| `SocialExtractor/Download/` | Downloads, merging, image conversion, thumbnails |
-| `SocialExtractor/Store/` | Library index, save folders, login cookies |
-| `SocialExtractor/Views/` | SwiftUI screens: library, link bar, viewer, carousel picker, settings |
-| `project.yml` | XcodeGen spec for `SocialExtractor.xcodeproj` |
-| `scripts/bootstrap.sh` | Fetches Python for iOS and the Python packages, then generates the project |
+SociaSava isn't on the App Store (Apple doesn't allow apps like it), so you build it with Xcode and install it on your own phone.
 
-## Setup
-
-Requires Xcode, Python 3.13 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+**You need:** a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835), Python 3.13 (`brew install python@3.13`), [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and a free Apple ID.
 
 ```sh
-scripts/bootstrap.sh          # downloads Vendor/ (Python.xcframework, app_packages) and generates the project
+git clone https://github.com/bhimbho/SociaSava.git
+cd SociaSava
+scripts/bootstrap.sh            # downloads Python for iOS + packages into Vendor/, generates the Xcode project
 open SocialExtractor.xcodeproj
 ```
 
-Set your own signing team in `project.yml` (`DEVELOPMENT_TEAM`), then run on a device or an Apple silicon Simulator.
+Then in Xcode:
 
-Run the resolver tests:
+1. Sign in with your Apple ID: **Xcode → Settings → Accounts**.
+2. In `project.yml`, set `DEVELOPMENT_TEAM` to your team ID and `PRODUCT_BUNDLE_IDENTIFIER` to something unique, such as `com.yourname.SociaSava`. Then run `xcodegen generate`.
+3. Connect your iPhone, turn on **Settings → Privacy & Security → Developer Mode**, select your phone in Xcode and press **Run**.
+4. The first time, trust your Apple ID on the phone: **Settings → General → VPN & Device Management**.
+
+With a free Apple ID the app expires after 7 days. Press Run again to renew it. A paid developer account extends this to a year.
+
+## Using it
+
+1. Copy a link in Instagram, Facebook, X or TikTok (Share → Copy Link).
+2. Open SociaSava and tap the **Paste** button.
+3. For carousels, pick what you want and tap **Download**.
+4. Tap anything in the library to view it. Use **Share** to send it to another app, or to save it to Photos.
+
+If a post needs an account, the app asks you to sign in. You can also do this anytime under **Settings → Accounts**.
+
+## Project structure
+
+| Path | What's there |
+|---|---|
+| [`Python/app/resolver.py`](Python/app/resolver.py) | Link → media URLs, stream selection, user-facing errors, engine updater |
+| [`Python/tests/`](Python/tests) | Offline tests for the resolver |
+| [`SocialExtractor/Bridge/`](SocialExtractor/Bridge) | C bridge: start Python, call a function, get JSON back |
+| [`SocialExtractor/Engine/`](SocialExtractor/Engine) | Swift side of the resolver and engine updates |
+| [`SocialExtractor/Download/`](SocialExtractor/Download) | Downloads, merging, playability checks, thumbnails |
+| [`SocialExtractor/Store/`](SocialExtractor/Store) | Library index, save folders, login cookies |
+| [`SocialExtractor/Views/`](SocialExtractor/Views) | SwiftUI screens and the color palette |
+| [`project.yml`](project.yml) | XcodeGen spec (the `.xcodeproj` is generated, not committed) |
+| [`scripts/bootstrap.sh`](scripts/bootstrap.sh) | Fetches `Vendor/` and generates the project |
+
+## Development
 
 ```sh
+# Resolver tests
 python3.13 -m venv .venv && .venv/bin/pip install yt-dlp gallery-dl pytest
 .venv/bin/python -m pytest Python/tests
+
+# Try a link from the command line
+.venv/bin/python Python/app/resolver.py "https://www.tiktok.com/@user/video/123"
+
+# Regenerate the Xcode project after adding or removing files
+xcodegen generate
 ```
 
-Try a link from the command line:
+Debug builds accept launch arguments, so you can test flows in the Simulator without tapping:
+
+| Argument | Effect |
+|---|---|
+| `-autoLink <url>` | Starts downloading that link at launch |
+| `-autoKeepAll YES` | Keeps every item of a carousel, skipping the picker |
+| `-openFirst YES` | Opens the newest item in the viewer |
+| `-openSettings YES` | Opens Settings |
 
 ```sh
-.venv/bin/python Python/app/resolver.py "https://www.tiktok.com/@user/video/123"
+xcrun simctl launch booted com.example.SociaSava -autoLink "https://x.com/user/status/123"
 ```
 
-Debug builds accept launch arguments for testing without tapping: `-autoLink <url>`, `-autoKeepAll YES`, `-openFirst YES` and `-openSettings YES`.
+## Contributing
 
-## Notes
+Contributions are welcome: bug reports, links that don't work, fixes, features and design polish. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, guidelines and how to open a pull request.
 
-- Built for personal use and installed from Xcode. The App Store doesn't allow apps like this.
-- Only download content you have the right to save.
+Good places to start:
+
+- A **Share Extension**, so you can tap Share → SociaSava from inside the Instagram or TikTok app
+- **Background downloads** that continue after you leave the app
+- **Multi-select** in the library to share or delete several items at once
+- More resolver tests using real-world format lists
+
+## Responsible use
+
+SociaSava is for saving content you have the right to keep: your own posts, content shared with permission, or content whose license allows it. Respect creators and each platform's terms of service. Don't re-upload other people's work as your own.
+
+SociaSava isn't affiliated with or endorsed by Meta, X Corp. or TikTok.
+
+## License
+
+SociaSava is released under the [MIT License](LICENSE). It bundles open-source components with their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
