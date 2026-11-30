@@ -51,7 +51,7 @@ open SocialExtractor.xcodeproj
 Then in Xcode:
 
 1. Sign in with your Apple ID: **Xcode → Settings → Accounts**.
-2. In `project.yml`, set `DEVELOPMENT_TEAM` to your team ID and `PRODUCT_BUNDLE_IDENTIFIER` to something unique, such as `com.yourname.SociaSava`. Then run `xcodegen generate`.
+2. Open `Config/Signing.local.xcconfig` (bootstrap creates it; git ignores it). Set `DEVELOPMENT_TEAM` to your team ID and `PRODUCT_BUNDLE_IDENTIFIER` to something unique, such as `com.yourname.SociaSava`.
 3. Connect your iPhone, turn on **Settings → Privacy & Security → Developer Mode**, select your phone in Xcode and press **Run**.
 4. The first time, trust your Apple ID on the phone: **Settings → General → VPN & Device Management**.
 
@@ -78,6 +78,7 @@ If a post needs an account, the app asks you to sign in. You can also do this an
 | [`SocialExtractor/Store/`](SocialExtractor/Store) | Library index, save folders, login cookies |
 | [`SocialExtractor/Views/`](SocialExtractor/Views) | SwiftUI screens and the color palette |
 | [`project.yml`](project.yml) | XcodeGen spec (the `.xcodeproj` is generated, not committed) |
+| [`Config/`](Config) | Signing defaults; your own team ID goes in the git-ignored `Signing.local.xcconfig` |
 | [`scripts/bootstrap.sh`](scripts/bootstrap.sh) | Fetches `Vendor/` and generates the project |
 
 ## Development
@@ -104,7 +105,7 @@ Debug builds accept launch arguments, so you can test flows in the Simulator wit
 | `-openSettings YES` | Opens Settings |
 
 ```sh
-xcrun simctl launch booted com.example.SociaSava -autoLink "https://x.com/user/status/123"
+xcrun simctl launch booted <your.bundle.id> -autoLink "https://x.com/user/status/123"
 ```
 
 ## Contributing

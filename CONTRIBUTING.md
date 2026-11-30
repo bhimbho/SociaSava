@@ -22,7 +22,7 @@ scripts/bootstrap.sh
 open SocialExtractor.xcodeproj
 ```
 
-Use your own `DEVELOPMENT_TEAM` and bundle identifier locally, and don't commit them. Run `git update-index --skip-worktree project.yml` if that helps you avoid committing them by accident.
+Put your own team ID and bundle identifier in `Config/Signing.local.xcconfig`, which bootstrap creates for you. Git ignores that file, so your signing details never end up in a pull request.
 
 ## Making a change
 

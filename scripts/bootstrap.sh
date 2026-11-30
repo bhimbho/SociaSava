@@ -2,6 +2,7 @@
 # Fetch everything the Xcode project needs that isn't committed:
 #   Vendor/Python.xcframework  CPython for iOS (BeeWare Python-Apple-support)
 #   Vendor/app_packages        yt-dlp, gallery-dl and their pure-Python deps
+#   Config/Signing.local.xcconfig  your team ID and bundle identifier (from the .example)
 # Then generate SocialExtractor.xcodeproj with XcodeGen.
 #
 # Usage: scripts/bootstrap.sh [--force]
@@ -39,6 +40,11 @@ rm -rf "$VENDOR/app_packages"
 # Bytecode and console scripts aren't used in the app bundle.
 find "$VENDOR/app_packages" -name "__pycache__" -type d -prune -exec rm -rf {} +
 rm -rf "$VENDOR/app_packages/bin" "$VENDOR/app_packages/share"
+
+if [[ ! -f "$ROOT/Config/Signing.local.xcconfig" ]]; then
+  cp "$ROOT/Config/Signing.local.xcconfig.example" "$ROOT/Config/Signing.local.xcconfig"
+  echo "→ Created Config/Signing.local.xcconfig: add your team ID and bundle identifier there"
+fi
 
 if command -v xcodegen >/dev/null; then
   echo "→ Generating Xcode project"

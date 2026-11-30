@@ -1,0 +1,8 @@
+// Copy to Signing.local.xcconfig (scripts/bootstrap.sh does this) and fill in.
+// This file is git-ignored, so your team ID stays on your machine.
+
+// Your Apple ID's team: Xcode → Settings → Accounts → select the team (10 characters).
+DEVELOPMENT_TEAM =
+
+// Must be unique to you, e.g. com.yourname.SociaSava
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.SociaSava

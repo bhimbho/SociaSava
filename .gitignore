@@ -6,3 +6,4 @@ Vendor/
 *.xcodeproj/
 DerivedData/
 build/
+Config/Signing.local.xcconfig

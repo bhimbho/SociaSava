@@ -1,0 +1,8 @@
+// Signing defaults for anyone building SociaSava.
+// Your own values go in Signing.local.xcconfig, which git ignores.
+// scripts/bootstrap.sh creates it from Signing.local.xcconfig.example.
+
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.example.SociaSava
+
+#include? "Signing.local.xcconfig"
