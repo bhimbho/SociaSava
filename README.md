@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="128" height="128" alt="SociaSava icon: a speech bubble with a download arrow"></p>
+
 # SociaSava
 
 Save videos and photos from Instagram, Facebook, X and TikTok on your iPhone. Copy a link, tap Paste, and it's in your library, saved as a real file you can keep, find in the Files app, or share to any app.
