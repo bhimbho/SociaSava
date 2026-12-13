@@ -145,7 +145,13 @@ final class Library {
     }
 
     func deleteAll() {
-        for item in items { delete(item) }
+        for item in items {
+            if let url = fileURL(for: item) { try? FileManager.default.removeItem(at: url) }
+        }
+        try? FileManager.default.removeItem(at: thumbnailFolder)
+        thumbnailCache.removeAllObjects()
+        items = []
+        save()
     }
 
     func thumbnail(for item: LibraryItem) -> UIImage? {

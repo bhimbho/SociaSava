@@ -5,6 +5,7 @@ struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @State private var viewing: LibraryItem?
     @State private var showsSettings = false
+    @State private var confirmsDeleteAll = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
 
@@ -48,6 +49,14 @@ struct LibraryView: View {
             .navigationTitle("Library")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Menu("More", systemImage: "ellipsis") {
+                        Button("Delete All…", systemImage: "trash", role: .destructive) {
+                            confirmsDeleteAll = true
+                        }
+                    }
+                    .disabled(library.items.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "gearshape") { showsSettings = true }
                 }
             }
@@ -59,6 +68,16 @@ struct LibraryView: View {
             MediaViewer(items: library.items, start: item)
                 // The viewer draws its own black, so the library shows through while swiping down.
                 .presentationBackground(.clear)
+        }
+        .confirmationDialog(
+            library.items.count == 1 ? "Delete 1 download?" : "Delete all \(library.items.count) downloads?",
+            isPresented: $confirmsDeleteAll, titleVisibility: .visible
+        ) {
+            Button("Delete All", role: .destructive) {
+                withAnimation(.snappy) { library.deleteAll() }
+            }
+        } message: {
+            Text("The files are removed from your library and from Files. This can't be undone.")
         }
         .sheet(isPresented: $showsSettings) {
             SettingsView()
